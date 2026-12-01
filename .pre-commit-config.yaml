@@ -17,7 +17,7 @@ repos:
         exclude: ^uv\.lock$
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: 41d2daf392fbf43341a77f24a9c6481a4b66af98  # v0.9.10
+    rev: ef6cf06c079dd6b299dfc720b0f14400c9d168e1  # v0.17.5
     hooks:
       - id: ruff-format
         args: [--config=pyproject.toml]
