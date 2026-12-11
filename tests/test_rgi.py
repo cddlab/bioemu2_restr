@@ -169,3 +169,29 @@ def test_fkc_rejects_unsupported_guidance_instead_of_ignoring_it():
             trunk_embeddings=None,
             num_steps=2,
         )
+
+
+@pytest.mark.parametrize("ligand_optin", [True, False])
+def test_ligand_optin_alone_enables_default_conformer_restraints(ligand_optin, monkeypatch):
+    monkeypatch.setenv("RGI_DISABLE_COMPILE", "1")
+    system = System(
+        entities=[
+            Protein(sequence="AA", asym_ids="A", conformer_restraints=True),
+            Ligand(smiles="C[C@H](O)/C=C/C", asym_ids="L", conformer_restraints=ligand_optin),
+        ],
+    )
+    _, batch = prepare_sampling_inputs(system, device=torch.device("cpu"))
+    if not ligand_optin:
+        assert getattr(batch, "rgi_adapter", None) is None
+        assert setup_restraints(batch, 2) is None
+        return
+    with pytest.raises(ValueError, match="protein/DNA/RNA"):
+        setup_restraints(batch, 2)
+    system.entities[0].conformer_restraints = False
+    _, batch = prepare_sampling_inputs(system, device=torch.device("cpu"))
+    restraints = setup_restraints(batch, 2)
+    assert restraints.spec.has_conformer() and restraints.spec.vdw_config is not None
+    with pytest.raises(NotImplementedError, match="RGI supports"):
+        edm_fkc_sampler(
+            batch=batch, score_model=GaussianModel(), trunk_embeddings=None, num_steps=2
+        )

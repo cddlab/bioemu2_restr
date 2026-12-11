@@ -129,7 +129,7 @@ def _source_ligand(entity: Ligand) -> Chem.Mol:
 
 def attach_restraints(batch, structure, system):
     """Attach plain adapter metadata to a padded batch, without changing features."""
-    if system.restraints_config is None:
+    if not system.uses_rgi:
         return batch
     from rgi_toolkit.bioemu2 import BioEmu2Adapter  # noqa: PLC0415
 
@@ -177,14 +177,16 @@ def attach_restraints(batch, structure, system):
 
 def setup_restraints(batch, multiplicity):
     """Create fresh engine state for each structure and sampling batch."""
-    config = getattr(batch, "restraints_config", None)
-    if config is None:
+    adapter = getattr(batch, "rgi_adapter", None)
+    if adapter is None:
         return None
     from rgi_toolkit.combined import CombinedRestraints  # noqa: PLC0415
 
     restraints = CombinedRestraints()
-    restraints.setup(batch.rgi_adapter, nbatch=multiplicity, config=config)
-    return restraints
+    restraints.setup(
+        adapter, nbatch=multiplicity, config=getattr(batch, "restraints_config", None)
+    )
+    return restraints if restraints.is_active() else None
 
 
 def minimize_restraints(restraints, coords, step, sigma):

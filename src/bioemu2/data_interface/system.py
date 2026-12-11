@@ -157,6 +157,14 @@ class System(BaseModel):
         return [asym_id for entity in self.entities for asym_id in entity.asym_ids]
 
     @property
+    def uses_rgi(self) -> bool:
+        """A restraints_config or a ligand conformer opt-in, which alone enables RGI."""
+        return self.restraints_config is not None or any(
+            isinstance(entity, Ligand) and entity.conformer_restraints
+            for entity in self.entities
+        )
+
+    @property
     def topology(self) -> mdtraj.Topology:
         structure = AllAtomStructure.from_system(self, mode="structure")
         return topology_from_structure(structure, renamed_asym_ids=self.chain_ids)
