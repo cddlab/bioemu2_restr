@@ -28,7 +28,7 @@ see [RGI-toolkit](https://github.com/cddlab/rgi_toolkit) for more information.
 ## Restraint-guided inference
 
 This `rgi-integration` branch adds
-[RGI-toolkit](https://github.com/cddlab/rgi_toolkit) from its default branch.
+[RGI-toolkit](https://github.com/cddlab/rgi_toolkit), pinned to release v1.0.0.
 The adapter lives in the toolkit; this fork routes input metadata and applies
 the shared optimizer inside the sampling loop.
 SMILES restraints retain the input bond orders, charges, and stereochemistry.
